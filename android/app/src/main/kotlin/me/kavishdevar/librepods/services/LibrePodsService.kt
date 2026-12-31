@@ -418,7 +418,7 @@ class LibrePodsService: Service() {
     }
 
     private fun loadDevices() {
-        val bluetoothAdapter = getSystemService(BluetoothManager::class.java).adapter
+        val bluetoothAdapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return
         val bondedDevices = bluetoothAdapter.bondedDevices
 
         bondedDevices.forEach { bluetoothDevice ->
