@@ -1,16 +1,20 @@
 package me.kavishdevar.librepods.presentation.activities
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.IBinder
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +50,7 @@ import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffol
 import me.kavishdevar.librepods.presentation.icons.LocalIcons
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
 import me.kavishdevar.librepods.data.app.NightTheme
+import me.kavishdevar.librepods.presentation.widgets.NoiseControlWidget
 import me.kavishdevar.librepods.services.LibrePodsService
 
 class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
@@ -54,12 +60,10 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
     private val serviceConnection = object: ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             service = (binder as LibrePodsService.LocalBinder).getService()
-            bound = true
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
             service = null
-            bound = false
         }
     }
 
@@ -69,18 +73,37 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
     val widgetConfigRepository by lazy { (application as LibrePodsApplication).widgetConfigRepository }
 
     override fun onStart() {
-        Intent(this, LibrePodsService::class.java).also { intent ->
-            bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
-        }
         super.onStart()
+        if (isFinishing ||
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        bound = bindService(
+            Intent(this, LibrePodsService::class.java),
+            serviceConnection,
+            Context.BIND_AUTO_CREATE
+        )
     }
 
     override fun onStop() {
         if (bound) {
             unbindService(serviceConnection)
+            service = null
             bound = false
         }
         super.onStop()
+    }
+
+    private fun saveWidget(address: MacAddress) {
+        widgetConfigRepository.setWidgetConfig(WidgetConfigEntity(appWidgetId, address))
+        // Configurable widgets need their initial RemoteViews before returning.
+        NoiseControlWidget().onUpdate(this, AppWidgetManager.getInstance(this), intArrayOf(appWidgetId))
+        val resultValue = Intent().apply {
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        }
+        setResult(RESULT_OK, resultValue)
+        finish()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,6 +123,7 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
 
         setContent {
             val settings by appDataRepository.settings.collectAsState()
+            var selection by rememberSaveable(appWidgetId) { mutableStateOf<String?>(null) }
 
             val darkTheme = when (settings.nightMode) {
                 NightTheme.Dark -> true
@@ -122,24 +146,15 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
 
                         val widgetConfigs by widgetConfigRepository.widgetConfigs.collectAsState()
 
-                        val widgetConfig = widgetConfigs.find { config -> config.appWidgetId == appWidgetId }
+                        val selected = selection?.let { address -> MacAddress(address) }
+                            ?: widgetConfigs.find { config -> config.appWidgetId == appWidgetId }?.macAddress
 
                         WidgetDevicePickerContent(
                             devices = devices,
-                            pickedDevice = widgetConfig?.macAddress,
-                            onDevicePicked = { macAddress ->
-                                val config = widgetConfig?.copy(macAddress = macAddress) ?: WidgetConfigEntity(
-                                    appWidgetId = appWidgetId,
-                                    macAddress = macAddress
-                                )
-                                widgetConfigRepository.setWidgetConfig(config)
-                            },
+                            pickedDevice = selected,
+                            onDevicePicked = { address -> selection = address.value },
                             onDoneClicked = {
-                                val resultValue = Intent().apply {
-                                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                                }
-                                setResult(RESULT_OK, resultValue)
-                                finish()
+                                if (selected != null && selected in devices) saveWidget(selected)
                             },
                             onCancelClicked = {
                                 finish()
@@ -147,7 +162,7 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
                         )
                     } ?: run {
                         Text(
-                            text = "Service not available. Please ensure LibrePods is running and try again.",
+                            text = stringResource(R.string.widget_full_service),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -174,12 +189,13 @@ private fun WidgetDevicePickerContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.size(topPadding))
             if (devices.isEmpty()) {
                 Text(
-                    text = "No devices found. Please ensure a compatible device is paired with your phone and try again.",
+                    text = stringResource(R.string.widget_full_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -188,7 +204,7 @@ private fun WidgetDevicePickerContent(
                     onClick = onCancelClicked
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = stringResource(R.string.cancel),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -229,10 +245,10 @@ private fun WidgetDevicePickerContent(
                 StyledButton(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onDoneClicked,
-                    enabled = pickedDevice != null
+                    enabled = pickedDevice != null && pickedDevice in devices
                 ) {
                     Text(
-                        text = "Done",
+                        text = stringResource(R.string.widget_full_done),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

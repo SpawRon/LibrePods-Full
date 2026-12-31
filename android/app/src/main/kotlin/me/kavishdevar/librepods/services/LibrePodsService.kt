@@ -307,30 +307,31 @@ class LibrePodsService: Service() {
                     device?.connect()
                 }
                 LibrePodsIntents.ACTION_SET_ANC_MODE -> {
-                    val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
-                    val macAddress = intent.getStringExtra(LibrePodsIntents.Extras.MAC_ADDRESS)?.let { MacAddress(it) }
-
-                    val ancMode = intent.getIntExtra(LibrePodsIntents.Extras.ANC_MODE, -1)
-                    val device =
-                        widgetConfigRepository.widgetConfigs.value.find { it.appWidgetId == appWidgetId }
-                            ?.let { config ->
-                                devices.value[config.macAddress]
-                            } ?: devices.value[macAddress]
-                        ?: devices.value.values.firstOrNull { it.connectionState.value == ConnectionState.CONNECTED }
-
-                    if (device != null && ancMode != -1) {
-                        Log.i(
-                            TAG,
-                            "Setting ANC mode to $ancMode for device ${device.macAddress.toRedactedString()}"
-                        )
-                        when (device) {
-                            is AppleDevice -> device.setControlCommand(
-                                ControlCommandIdentifier.LISTENING_MODE,
-                                ancMode
-                            )
+                    val widgetId = intent.getIntExtra(
+                        AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID
+                    )
+                    val mode = intent.getIntExtra(LibrePodsIntents.Extras.ANC_MODE, -1)
+                    val address = intent.getStringExtra(LibrePodsIntents.Extras.MAC_ADDRESS)
+                    if (mode in 1..4) serviceCoroutineScope.launch {
+                        // Never redirect a widget or a notification to a different pair.
+                        val device = when {
+                            widgetId != AppWidgetManager.INVALID_APPWIDGET_ID -> {
+                                val config = widgetConfigRepository.widgetConfigs.value
+                                    .find { it.appWidgetId == widgetId }
+                                    ?: (application as LibrePodsApplication).database
+                                        .widgetConfigDao().getWidgetById(widgetId)
+                                config?.let { devices.value[it.macAddress] }
+                            }
+                            address != null -> devices.value.values.find { it.macAddress.value == address }
+                            else -> devices.value.values.firstOrNull {
+                                it.connectionState.value == ConnectionState.CONNECTED
+                            }
                         }
-                    } else {
-                        Log.w(TAG, "No connected Apple device found or invalid ANC mode: $ancMode")
+                        if (device is AppleDevice && device.connectionState.value == ConnectionState.CONNECTED) {
+                            device.setControlCommand(ControlCommandIdentifier.LISTENING_MODE, mode)
+                        } else {
+                            Log.w(TAG, "Selected device is unavailable for listening mode change")
+                        }
                     }
                 }
             }
@@ -1078,6 +1079,7 @@ class LibrePodsService: Service() {
                                     notificationId + 1,
                                     Intent(this, LibrePodsService::class.java).apply {
                                         action = LibrePodsIntents.ACTION_SET_ANC_MODE
+                                        identifier = "notification:$notificationId"
                                         putExtra(LibrePodsIntents.Extras.MAC_ADDRESS, device.macAddress.toString())
                                         putExtra(LibrePodsIntents.Extras.ANC_MODE, 1)
                                     },
@@ -1094,6 +1096,7 @@ class LibrePodsService: Service() {
                                     notificationId + 3,
                                     Intent(this, LibrePodsService::class.java).apply {
                                         action = LibrePodsIntents.ACTION_SET_ANC_MODE
+                                        identifier = "notification:$notificationId"
                                         putExtra(LibrePodsIntents.Extras.MAC_ADDRESS, device.macAddress.toString())
                                         putExtra(LibrePodsIntents.Extras.ANC_MODE, 3)
                                     },
@@ -1108,6 +1111,7 @@ class LibrePodsService: Service() {
                                     notificationId + 4,
                                     Intent(this, LibrePodsService::class.java).apply {
                                         action = LibrePodsIntents.ACTION_SET_ANC_MODE
+                                        identifier = "notification:$notificationId"
                                         putExtra(LibrePodsIntents.Extras.MAC_ADDRESS, device.macAddress.toString())
                                         putExtra(LibrePodsIntents.Extras.ANC_MODE, 4)
                                     },
@@ -1122,6 +1126,7 @@ class LibrePodsService: Service() {
                                     notificationId + 2,
                                     Intent(this, LibrePodsService::class.java).apply {
                                         action = LibrePodsIntents.ACTION_SET_ANC_MODE
+                                        identifier = "notification:$notificationId"
                                         putExtra(LibrePodsIntents.Extras.MAC_ADDRESS, device.macAddress.toString())
                                         putExtra(LibrePodsIntents.Extras.ANC_MODE, 2)
                                     },
