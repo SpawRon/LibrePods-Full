@@ -32,7 +32,7 @@ jobs:
           apk=$(find android/app/build/outputs/apk/foss/release -name '*-unsigned.apk')
           "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" > badging.txt
           grep -F "package: name='io.github.spawron.librepods.full'" badging.txt
-          grep -F "sdkVersion:'33'" badging.txt
+          grep -Ei "^(min)?sdkVersion:'33'" badging.txt
           "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -P 16 4 "$apk"
           cp "$apk" LibrePods-Full-unsigned.apk
       - uses: actions/upload-artifact@v7
