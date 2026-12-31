@@ -146,12 +146,13 @@ android {
         checkGeneratedSources = false
     }
 
-    ndkVersion = "30.0.14904198"
+    ndkVersion = "30.0.16248370"
 
     flavorDimensions += "env"
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(project(":core"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.accompanist.permissions)

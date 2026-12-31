@@ -20,27 +20,32 @@
 
 package me.kavishdevar.librepods.receivers
 
+import android.Manifest
 import android.content.BroadcastReceiver
+import android.content.pm.PackageManager
+import android.util.Log
+import me.kavishdevar.librepods.LibrePodsApplication
 import android.content.Context
 import android.content.Intent
 import me.kavishdevar.librepods.services.LibrePodsService
 import kotlin.io.encoding.ExperimentalEncodingApi
 
-class BootReceiver: BroadcastReceiver() {
-    override fun onReceive(context: Context?, intent: Intent?) {
-        when (intent?.action) {
-            Intent.ACTION_MY_PACKAGE_REPLACED -> try { context?.startForegroundService(
-                Intent(
-                    context,
-                    LibrePodsService::class.java
-                )
-            ) } catch (e: Exception) { e.printStackTrace() }
-            Intent.ACTION_BOOT_COMPLETED -> try { context?.startForegroundService(
-                Intent(
-                    context,
-                    LibrePodsService::class.java
-                )
-            ) } catch (e: Exception) { e.printStackTrace() }
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED &&
+            intent.action != Intent.ACTION_BOOT_COMPLETED) return
+
+        val app = context.applicationContext as LibrePodsApplication
+        if (!app.appDataRepository.state.value.hasCompletedOnboarding) return
+        if (context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
+            context.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) return
+
+        try {
+            context.startForegroundService(Intent(context, LibrePodsService::class.java))
+        } catch (e: IllegalStateException) {
+            Log.w("BootReceiver", "Android restricted foreground service startup", e)
+        } catch (e: SecurityException) {
+            Log.w("BootReceiver", "Service permission unavailable", e)
         }
     }
 }

@@ -25,6 +25,6 @@
 
 ## Сборка
 
-Нужны JDK 21, Android SDK 37, NDK 30.0.14904198 и CMake 3.22.1. В каталоге `android` запустите `./gradlew :app:assembleFossRelease` или `gradlew.bat :app:assembleFossRelease` в Windows. Без настроек подписи результатом будет неподписанный APK. Для локальной разработки используйте `:app:assembleFossDebug`. Процесс сборки опубликован в [GitHub Actions](.github/workflows/full.yml).
+Нужны JDK 21, Android SDK 37, NDK 30.0.16248370 и CMake 3.22.1. В каталоге `android` запустите `./gradlew :app:assembleFossRelease` или `gradlew.bat :app:assembleFossRelease` в Windows. Без настроек подписи результатом будет неподписанный APK. Для локальной разработки используйте `:app:assembleFossDebug`. Процесс сборки опубликован в [GitHub Actions](.github/workflows/full.yml).
 
 Исходный код © LibrePods contributors. Изменения опубликованы по [GNU GPL v3](LICENSE). [Поддержать разработчиков LibrePods](https://github.com/sponsors/kavishdevar).
