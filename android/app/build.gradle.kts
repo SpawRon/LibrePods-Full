@@ -152,7 +152,6 @@ android {
 }
 
 dependencies {
-    testImplementation("junit:junit:4.13.2")
     implementation(project(":core"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.accompanist.permissions)
