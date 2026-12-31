@@ -77,10 +77,10 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "me.kavishdevar.librepods"
+        applicationId = "io.github.spawron.librepods.full"
         targetSdk = 37
         versionCode = appVersionCode
-        versionName = appVersionName
+        versionName = "$appVersionName-full.1"
     }
     buildTypes {
         release {

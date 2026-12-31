@@ -19,7 +19,6 @@
 package me.kavishdevar.librepods.presentation.screens.settings
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.widget.Toast
@@ -286,6 +285,23 @@ fun AppSettingsScreen(
                     onClick = { contactBottomSheet.value = true },
                 )
 
+                if (!BuildConfig.PLAY_BUILD) {
+                    val errorMessage = stringResource(R.string.error_opening_github_link)
+                    styledListItem(
+                        contentText = stringResource(R.string.full_sponsor),
+                        supportingText = stringResource(R.string.full_sponsor_details),
+                        orientation = StyledListItemOrientation.Vertical,
+                        onClick = {
+                            val url = "https://github.com/sponsors/kavishdevar"
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                Toast.makeText(context, errorMessage, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
+                }
+
                 val errorOpeningDiscordInviteText = stringResource(R.string.error_opening_discord_invite)
 
                 styledListItem(
@@ -316,23 +332,7 @@ fun AppSettingsScreen(
                     orientation = StyledListItemOrientation.Vertical,
                     onClick = {
                         try {
-                            val appVersion =
-                                Uri.encode("v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-                            val device = Uri.encode("${Build.MANUFACTURER} ${Build.MODEL}")
-                            val androidVersion = Uri.encode("${Build.ID} (${Build.DISPLAY})")
-                            val appSource = Uri.encode(
-                                when {
-                                    BuildConfig.PLAY_BUILD -> "Play"
-                                    else -> "GitHub"
-                                }
-                            )
-                            val url = "https://github.com/kavishdevar/librepods/issues/new" +
-                                "?template=01-bug-report-android.yml" +
-                                "&app-source=$appSource" +
-                                "&app-version=$appVersion" +
-                                "&device=$device" +
-                                "&android-version=$androidVersion"
-
+                            val url = "https://github.com/SpawRon/LibrePods-Full/issues/new"
                             val intent = Intent(Intent.ACTION_VIEW, url.toUri())
                             context.startActivity(intent)
                         } catch (e: Exception) {
@@ -511,7 +511,7 @@ fun AppSettingsScreen(
                                    "\nMANUFACTURER: ${Build.MANUFACTURER}" +
                                    "\nMODEL: ${Build.MODEL} (${Build.PRODUCT})" +
                                    "\nDISPLAY_VERSION: ${Build.DISPLAY}" +
-                                   "\nID: ${Build.ID} (SDK ${Build.VERSION.SDK_INT_FULL})" +
+                                   "\nID: ${Build.ID} (SDK ${Build.VERSION.SDK_INT})" +
                                    "\nXposed enabled/active: ${XposedState.isAvailable}/${XposedState.bluetoothScopeEnabled}" +
                                    "\n\nApp details:" +
                                    "\nVERSION: ${BuildConfig.VERSION_NAME}" +

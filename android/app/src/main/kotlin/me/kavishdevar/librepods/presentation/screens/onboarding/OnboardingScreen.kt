@@ -3,6 +3,8 @@ package me.kavishdevar.librepods.presentation.screens.onboarding
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -117,7 +119,7 @@ fun OnboardingScreen(
                         titles[index]?.let {
                             Text(
                                 text = it,
-                                style = MaterialTheme.typography.displayMedium,
+                                style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Center
                             )
@@ -131,18 +133,20 @@ fun OnboardingScreen(
                                 ) {
                                     Column(
                                         modifier = Modifier
-                                            .fillMaxWidth(),
+                                            .fillMaxWidth()
+                                            .verticalScroll(rememberScrollState())
+                                            .padding(horizontal = 16.dp, vertical = 24.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
                                             text = stringResource(R.string.welcome_to_appname),
-                                            style = MaterialTheme.typography.displayLarge,
+                                            style = MaterialTheme.typography.headlineMedium,
                                             color = MaterialTheme.colorScheme.primary,
                                             textAlign = TextAlign.Center,
                                         )
                                         Text(
                                             text = stringResource(R.string.app_name),
-                                            style = MaterialTheme.typography.displayLargeEmphasized,
+                                            style = MaterialTheme.typography.displaySmall,
                                             color = MaterialTheme.colorScheme.tertiary,
                                             textAlign = TextAlign.Center,
                                         )
@@ -171,7 +175,7 @@ fun OnboardingScreen(
                                         ) {
                                             Icon(
                                                 Icons.AutoMirrored.Default.ArrowForward,
-                                                contentDescription = "forward",
+                                                contentDescription = stringResource(R.string.full_next),
                                                 modifier = Modifier.size(IconButtonDefaults.largeIconSize),
                                             )
                                         }
@@ -191,6 +195,7 @@ fun OnboardingScreen(
                                 NotSupportedPage(
                                     bypassCompatibilityCheck = {
                                         bypassDeviceCheck(sharedPreferences)
+                                        animationScope.launch { state.animateScrollToItem(3) }
                                     }
                                 )
                             }

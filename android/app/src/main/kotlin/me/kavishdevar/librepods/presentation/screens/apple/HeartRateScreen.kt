@@ -124,7 +124,7 @@ fun HeartRateScreen(
                         ) {
                             Icon(
                                 imageVector = it,
-                                contentDescription = "Start/Stop",
+                                contentDescription = stringResource(R.string.full_toggle_hr),
                                 modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                             )
                         }
@@ -139,7 +139,7 @@ fun HeartRateScreen(
                         ) {
                             Icon(
                                 imageVector = it,
-                                contentDescription = "Start/Stop",
+                                contentDescription = stringResource(R.string.full_toggle_hr),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onBackground
                             )
@@ -218,7 +218,7 @@ fun HeartRateScreen(
                                     }
 
                                     Text(
-                                        text = " bpm",
+                                        text = " " + stringResource(R.string.full_bpm),
                                         style = MaterialTheme.typography.headlineMediumEmphasized
                                     )
                                 }

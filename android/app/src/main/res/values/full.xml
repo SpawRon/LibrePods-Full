@@ -1,0 +1,13 @@
+<resources>
+    <string name="full_next">Next</string>
+    <string name="full_request_all">Request all</string>
+    <string name="full_sponsor">Support LibrePods</string>
+    <string name="full_sponsor_details">Optional donation to the original developers on GitHub. All features are already included.</string>
+    <string name="full_pair">Connect AirPods</string>
+    <string name="full_pair_hint">Tap to open Bluetooth settings. Pair your AirPods, then return here.</string>
+    <string name="full_settings_error">Open Bluetooth in your phone settings to pair your AirPods.</string>
+    <string name="full_start_recording">Start recording</string>
+    <string name="full_stop_recording">Stop recording</string>
+    <string name="full_toggle_hr">Start or stop heart rate monitoring</string>
+    <string name="full_bpm">bpm</string>
+</resources>

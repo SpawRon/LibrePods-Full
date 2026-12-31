@@ -1,5 +1,9 @@
 package me.kavishdevar.librepods.presentation.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -46,6 +50,7 @@ import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -128,7 +133,7 @@ fun DeviceListScreen(
                         ) {
                         Icon(
                             imageVector = Icons.Outlined.Settings,
-                            contentDescription = "settings",
+                            contentDescription = stringResource(R.string.settings),
                             modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                         )
                     }
@@ -139,7 +144,7 @@ fun DeviceListScreen(
                     ) {
                         Icon(
                             imageVector = LocalIcons.current.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = stringResource(R.string.settings),
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
                         )
@@ -155,6 +160,23 @@ fun DeviceListScreen(
             verticalArrangement = Arrangement.spacedBy(32.dp)
         ) {
             Spacer(modifier = Modifier.height(topPadding))
+
+            if (devices.isEmpty()) {
+                val context = LocalContext.current
+                val error = stringResource(R.string.full_settings_error)
+                StyledListItem(
+                    contentText = stringResource(R.string.full_pair),
+                    supportingText = stringResource(R.string.full_pair_hint),
+                    orientation = StyledListItemOrientation.Vertical,
+                    onClick = {
+                        try {
+                            context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                )
+            }
 
             devices.forEach { (macAddress, device) ->
                 val connectionState by device.connectionState.collectAsState()
@@ -563,7 +585,7 @@ fun DeviceListScreen(
                                         if (hrmCapability) {
                                             styledListItem(
                                                 contentText = stringResource(R.string.heart_rate),
-                                                supportingText = deviceState.currentHeartRate?.let { "${it.bpm} bpm" },
+                                                supportingText = deviceState.currentHeartRate?.let { "${it.bpm} ${stringResource(R.string.full_bpm)}" },
                                                 onClick = {
                                                     navigateToHeartRateScreen(
                                                         macAddress

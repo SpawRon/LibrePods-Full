@@ -1,0 +1,43 @@
+name: Android Full
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/full.yml', 'checks/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Install Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" "cmake;3.22.1" "ndk;30.0.14904198"
+      - name: Build FOSS release
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace :app:assembleFossRelease :app:testFossReleaseUnitTest
+      - name: Inspect unsigned APK
+        run: |
+          apk=$(find android/app/build/outputs/apk/foss/release -name '*-unsigned.apk')
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" > badging.txt
+          grep -F "package: name='io.github.spawron.librepods.full'" badging.txt
+          grep -F "sdkVersion:'33'" badging.txt
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -P 16 4 "$apk"
+          cp "$apk" LibrePods-Full-unsigned.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: full-release
+          path: LibrePods-Full-unsigned.apk
+          if-no-files-found: error
+          retention-days: 3

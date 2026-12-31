@@ -353,7 +353,7 @@ fun PermissionsPage(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Default.ArrowBack,
-                        contentDescription = "backward",
+                        contentDescription = stringResource(R.string.back),
                         modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                     )
                 }
@@ -372,7 +372,7 @@ fun PermissionsPage(
                     enabled = !bluetoothPermissionsState.allPermissionsGranted || !notificationPermissionState.status.isGranted || !phonePermissionState.allPermissionsGranted || !canDrawOverlays.value
                 ) {
                     Text(
-                        text = "Grant all",
+                        text = stringResource(R.string.full_request_all),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -388,7 +388,7 @@ fun PermissionsPage(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Default.ArrowForward,
-                        contentDescription = "forward",
+                        contentDescription = stringResource(R.string.full_next),
                         modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                     )
                 }

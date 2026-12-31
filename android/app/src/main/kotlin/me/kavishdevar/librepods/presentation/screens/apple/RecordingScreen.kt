@@ -254,8 +254,8 @@ fun RecordingScreen(
             ) {
                 Text(
                     text = if (state.recordingState.isRecording) {
-                        "Stop Recording"
-                    } else "Start Recording",
+                        stringResource(R.string.full_stop_recording)
+                    } else stringResource(R.string.full_start_recording),
                     style = MaterialTheme.typography.labelMedium
                 )
             }
