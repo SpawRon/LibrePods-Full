@@ -1,0 +1,9 @@
+<resources>
+    <string name="full_update_installed">Installed version %1$s</string>
+    <string name="full_update">Update LibrePods Full</string>
+    <string name="full_update_hint">Download the latest version from GitHub</string>
+    <string name="full_update_open_failed">Could not open the browser</string>
+    <string name="full_update_fallback">Copy the APK link and open it in a browser to download the update.</string>
+    <string name="full_update_copy">Copy link</string>
+    <string name="full_update_copy_failed">Could not copy the link. Open SpawRon/LibrePods-Full on GitHub and go to Releases.</string>
+</resources>

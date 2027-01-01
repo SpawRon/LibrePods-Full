@@ -18,6 +18,9 @@
 
 package me.kavishdevar.librepods.presentation.screens.settings
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Build
 import android.os.Process
@@ -82,6 +85,9 @@ import me.kavishdevar.librepods.utils.XposedState
 import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess
 
+private const val FULL_UPDATE_URL =
+    "https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk"
+
 @Composable
 fun AppSettingsScreen(
     viewModel: AppSettingsViewModel = viewModel(),
@@ -102,6 +108,7 @@ fun AppSettingsScreen(
 
     val backdrop = rememberLayerBackdrop()
 
+    val showUpdateFallback = remember { mutableStateOf(false) }
     val contactBottomSheet = remember { mutableStateOf(false) }
     val subjectState = remember { TextFieldState() }
     val descriptionState = remember { TextFieldState() }
@@ -122,6 +129,27 @@ fun AppSettingsScreen(
             Spacer(modifier = Modifier.height(topPadding))
 
             Spacer(modifier = Modifier.height(20.dp))
+
+            if (!BuildConfig.PLAY_BUILD) {
+                StyledListItem(
+                    title = stringResource(R.string.full_update_installed, BuildConfig.VERSION_NAME),
+                    contentText = stringResource(R.string.full_update),
+                    supportingText = stringResource(R.string.full_update_hint),
+                    orientation = StyledListItemOrientation.Vertical,
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, FULL_UPDATE_URL.toUri())
+                            .addCategory(Intent.CATEGORY_BROWSABLE)
+                        try {
+                            context.startActivity(intent)
+                        } catch (_: ActivityNotFoundException) {
+                            showUpdateFallback.value = true
+                        } catch (_: SecurityException) {
+                            showUpdateFallback.value = true
+                        }
+                    }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
             if (!state.isPremium && state.state.hasConnectedToAACP) {
                 StyledButton(
@@ -438,6 +466,26 @@ fun AppSettingsScreen(
 //        }
         }
     }
+
+    StyledConfirmationDialog(
+        showDialog = showUpdateFallback,
+        title = stringResource(R.string.full_update_open_failed),
+        message = stringResource(R.string.full_update_fallback),
+        confirmText = stringResource(R.string.full_update_copy),
+        dismissText = stringResource(R.string.cancel),
+        onConfirm = {
+            showUpdateFallback.value = false
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            val clip = ClipData.newPlainText(context.getString(R.string.app_name), FULL_UPDATE_URL)
+            try {
+                if (clipboard != null) clipboard.setPrimaryClip(clip)
+                else Toast.makeText(context, R.string.full_update_copy_failed, Toast.LENGTH_LONG).show()
+            } catch (_: SecurityException) {
+                Toast.makeText(context, R.string.full_update_copy_failed, Toast.LENGTH_LONG).show()
+            }
+        },
+        backdrop = backdrop
+    )
 
     val showResetDialog = remember(state.showResetDialog) { mutableStateOf(state.showResetDialog) }
 
