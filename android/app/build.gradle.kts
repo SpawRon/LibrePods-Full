@@ -48,10 +48,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "me.kavishdevar.librepods"
+        applicationId = "io.github.spawron.librepods.full"
         targetSdk = 37
-        versionCode = appVersionCode
-        versionName = appVersionName
+        // Full 1 shipped with versionCode 200000004. Keep the upgrade path from it.
+        versionCode = 200000006
+        versionName = "$appVersionName-full.2"
     }
     buildTypes {
         release {
@@ -118,12 +119,13 @@ android {
         }
     }
 
-    ndkVersion = "30.0.14904198"
+    ndkVersion = "30.0.16248370"
 
     flavorDimensions += "env"
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.accompanist.permissions)
     implementation(libs.androidx.compose.ui.text.google.fonts)

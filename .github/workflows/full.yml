@@ -26,7 +26,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.22.1" "ndk;30.0.16248370"
       - name: Build FOSS release
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace :app:assembleFossRelease :core:test
+        run: ./gradlew --no-daemon --stacktrace :app:assembleFossRelease :app:testFossDebugUnitTest
       - name: Inspect unsigned APK
         run: |
           apk=$(find android/app/build/outputs/apk/foss/release -name '*-unsigned.apk')

@@ -125,21 +125,6 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    override fun onStop() {
-        try {
-            unbindService(serviceConnection)
-            Log.d("MainActivity", "Unbound service")
-        } catch (e: Exception) {
-            Log.e("MainActivity", "Error while unbinding service: $e")
-        }
-        try {
-            unregisterReceiver(connectionStatusReceiver)
-            Log.d("MainActivity", "Unregistered receiver")
-        } catch (e: Exception) {
-            Log.e("MainActivity", "Error while unregistering receiver: $e")
-        }
-        super.onStop()
-    }
 }
 
 @ExperimentalHazeMaterialsApi
@@ -179,7 +164,12 @@ fun Main() {
         }
     }
 
-    val onboardingComplete = sharedPreferences.getBoolean("onboarding_complete", false)
+    val setupFinished = remember { mutableStateOf(
+        sharedPreferences.getBoolean("onboarding_complete", false) &&
+        context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+        context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    ) }
+    val onboardingComplete = setupFinished.value
 
     val releaseNotesShownPrefKey = "release_notes_shown_${BuildConfig.VERSION_NAME.removeSuffix("-debug").removeSuffix("-play")}"
     val releaseNotesShown = sharedPreferences.getBoolean(releaseNotesShownPrefKey, false)
@@ -217,8 +207,8 @@ fun Main() {
         )
     }
 
-    if (onboardingComplete) {
-        bindService()
+    LaunchedEffect(onboardingComplete) {
+        if (onboardingComplete) bindService()
     }
 
     NavigationRoot(
@@ -227,7 +217,7 @@ fun Main() {
         showOnboarding = !onboardingComplete,
         onboardingComplete = {
             sharedPreferences.edit { putBoolean("onboarding_complete", true) }
-            bindService()
+            setupFinished.value = true
         },
         airPodsViewModel = airPodsViewModel
     )

@@ -89,7 +89,7 @@ fun NavigationRoot(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Settings,
-                                contentDescription = "settings",
+                                contentDescription = stringResource(R.string.settings),
                                 modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
                             )
                         }

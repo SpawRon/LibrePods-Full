@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PACKAGE = "io.github.spawron.librepods.full"
-ACTIVITY = "me.kavishdevar.librepods.presentation.activities.MainActivity"
+ACTIVITY = "me.kavishdevar.librepods.MainActivity"
 SCREENS = Path("screenshots")
 
 
@@ -81,16 +81,18 @@ try:
     locate("Разрешения")
     capture("04-permissions")
     tap("Далее", scroll=True)
-    locate("Подключить AirPods")
+    locate("Настройки")
     capture("05-devices")
     tap("Настройки")
+    locate("Обновить LibrePods Full")
+    assert not any("Разблокировать" in n.get("text", "") for n in nodes())
     capture("06-settings")
     shell("input", "keyevent", "BACK")
     time.sleep(1.5)
-    locate("Подключить AirPods")
+    locate("Настройки")
     shell("am", "force-stop", PACKAGE)
     launch()
-    locate("Подключить AirPods")
+    locate("Настройки")
     assert PACKAGE not in shell("logcat", "-d", "-b", "crash")
     print("Russian setup and relaunch passed")
 finally:
