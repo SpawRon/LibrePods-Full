@@ -110,6 +110,8 @@ import me.kavishdevar.librepods.utils.GestureDetector
 import me.kavishdevar.librepods.utils.HeadTracking
 import me.kavishdevar.librepods.utils.MediaController
 import me.kavishdevar.librepods.utils.StemTrackControls
+import me.kavishdevar.librepods.utils.selectReconnectDevice
+import java.util.concurrent.atomic.AtomicBoolean
 import me.kavishdevar.librepods.utils.SystemApisUtils
 import me.kavishdevar.librepods.utils.SystemApisUtils.DEVICE_TYPE_UNTETHERED_HEADSET
 import me.kavishdevar.librepods.utils.SystemApisUtils.METADATA_COMPANION_APP
@@ -136,6 +138,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "AirPodsService"
+private val aacpUuid = ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a")
 
 object ServiceManager {
     private var service: AirPodsService? = null
@@ -251,12 +254,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 Log.d(TAG, "Seems no device has taken over, we will.")
                 val bluetoothManager = getSystemService(BluetoothManager::class.java)
                 val bluetoothAdapter = bluetoothManager.adapter
-                val bluetoothDevice = bluetoothAdapter.getRemoteDevice(
-                    sharedPreferences.getString(
-                        "mac_address", ""
-                    ) ?: ""
-                )
-                connectToSocket(bluetoothAdapter, bluetoothDevice)
+                val saved = sharedPreferences.getString("mac_address", null)
+                if (saved != null && BluetoothAdapter.checkBluetoothAddress(saved)) {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        connectToSocket(bluetoothAdapter, bluetoothAdapter.getRemoteDevice(saved))
+                    }
+                }
             }
             Log.d(TAG, "Device status changed")
             if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return
@@ -668,11 +671,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         connectionReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 if (intent?.action == AirPodsNotifications.AIRPODS_CONNECTION_DETECTED) {
-                    device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        intent.getParcelableExtra("device", BluetoothDevice::class.java)!!
-                    } else {
-                        intent.getParcelableExtra("device") as BluetoothDevice?
-                    }
+                    val detected = intent.getParcelableExtra("device", BluetoothDevice::class.java) ?: return
+                    device = detected
 
                     if (config.deviceName == "AirPods" && device?.name != null) {
                         config.deviceName = device?.name ?: "AirPods"
@@ -684,12 +684,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     Log.d(TAG, "${config.deviceName} connected")
                     CoroutineScope(Dispatchers.IO).launch {
                         val bluetoothManager = getSystemService(BluetoothManager::class.java)
-                        connectToSocket(bluetoothManager.adapter, device!!)
+                        connectToSocket(bluetoothManager.adapter, detected)
                     }
                     Log.d(TAG, "Setting metadata")
-                    setMetadatas(device!!)
-//                    isConnectedLocally = true
-                    macAddress = device!!.address
+                    setMetadatas(detected)
+                    macAddress = detected.address
                     sharedPreferences.edit {
                         putString("mac_address", macAddress)
                     }
@@ -759,38 +758,26 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
         bluetoothAdapter.bondedDevices.forEach { device ->
             device.fetchUuidsWithSdp()
-            if (device.uuids != null) {
-                if (device.uuids.contains(ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a"))) {
-                    bluetoothAdapter.getProfileProxy(
-                        this, object : BluetoothProfile.ServiceListener {
-                            @SuppressLint("NewApi")
-                            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
-                                if (profile == BluetoothProfile.A2DP) {
-                                    val connectedDevices = proxy.connectedDevices
-                                    if (connectedDevices.isNotEmpty()) {
-//                                        if (!CrossDevice.isAvailable) {
-                                        CoroutineScope(Dispatchers.IO).launch {
-                                            connectToSocket(bluetoothAdapter, device)
-                                        }
-                                        setMetadatas(device)
-                                        macAddress = device.address
-                                        sharedPreferences.edit {
-                                            putString("mac_address", macAddress)
-                                        }
-//                                        }
-                                        sendBroadcast(
-                                            Intent(AirPodsNotifications.AIRPODS_CONNECTED).apply {
-                                                setPackage(packageName)
-                                            })
+            if (device.uuids?.contains(aacpUuid) == true) {
+                bluetoothAdapter.getProfileProxy(
+                    this, object : BluetoothProfile.ServiceListener {
+                        override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                            try {
+                                if (profile == BluetoothProfile.A2DP && device in proxy.connectedDevices) {
+                                    CoroutineScope(Dispatchers.IO).launch {
+                                        connectToSocket(bluetoothAdapter, device)
                                     }
                                 }
+                            } catch (e: SecurityException) {
+                                Log.w(TAG, "Bluetooth permission was revoked")
+                            } finally {
                                 bluetoothAdapter.closeProfileProxy(profile, proxy)
                             }
+                        }
 
-                            override fun onServiceDisconnected(profile: Int) {}
-                        }, BluetoothProfile.A2DP
-                    )
-                }
+                        override fun onServiceDisconnected(profile: Int) {}
+                    }, BluetoothProfile.A2DP
+                )
             }
         }
 
@@ -2662,13 +2649,26 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 //        CrossDevice.isAvailable = false
     }
 
-    @SuppressLint("MissingPermission", "UnspecifiedRegisterReceiverFlag")
-    fun connectToSocket(
+    private val socketConnecting = AtomicBoolean(false)
+
+    // Bluetooth broadcasts, automatic discovery and a manual retry can race.
+    private fun connectToSocket(
         adapter: BluetoothAdapter, device: BluetoothDevice, manual: Boolean = false
-    ) {
-        if (BluetoothConnectionManager.aacpSocket != null && BluetoothConnectionManager.aacpSocket?.isConnected == true) return
+    ): Boolean {
+        if (!socketConnecting.compareAndSet(false, true)) return true
+        return try {
+            if (BluetoothConnectionManager.aacpSocket?.isConnected == true) return true
+            openSocket(adapter, device, manual)
+            BluetoothConnectionManager.aacpSocket?.isConnected == true
+        } finally {
+            socketConnecting.set(false)
+        }
+    }
+
+    @SuppressLint("MissingPermission", "UnspecifiedRegisterReceiverFlag")
+    private fun openSocket(adapter: BluetoothAdapter, device: BluetoothDevice, manual: Boolean) {
         Log.d(TAG, "<LogCollector:Start> Connecting to socket")
-        val uuid: ParcelUuid = ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a")
+        val uuid = aacpUuid
 //        if (!isConnectedLocally) {
         val socket = try {
             createBluetoothSocket(adapter, device, uuid, 4097)
@@ -2729,7 +2729,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             true, config.deviceName, batteryNotification.getBattery()
                         )
                         Log.d(TAG, "<LogCollector:Complete:Success> Socket connected")
-                        sharedPreferences.edit { putBoolean("connection_successful", true) }
+                        macAddress = device.address
+                        sharedPreferences.edit {
+                            putString("mac_address", macAddress)
+                            putBoolean("connection_successful", true)
+                        }
                         if (!sharedPreferences.contains("first_connection_successful_time")) {
                             sharedPreferences.edit {
                                 putLong(
@@ -2738,7 +2742,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                 )
                             }
                         }
-                        sendBroadcast(Intent(AirPodsNotifications.AIRPODS_L2CAP_CONNECTED))
+                        sendBroadcast(Intent(AirPodsNotifications.AIRPODS_L2CAP_CONNECTED).setPackage(packageName))
                     } catch (e: Exception) {
 //                        sharedPreferences.edit { putBoolean("connection_successful", false) }
                         Log.d(
@@ -2756,7 +2760,8 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     }
                 }
             }
-            if (!socket.isConnected) {
+            if (!socket.isConnected || BluetoothConnectionManager.aacpSocket !== socket) {
+                runCatching { socket.close() }
                 Log.d(TAG, "<LogCollector:Complete:Failed> socket not connected")
                 if (manual) {
                     sendToast(
@@ -3075,12 +3080,14 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                         }
                     }
                     else {
-                        val connectMethod =
+                        try {
                             proxy.javaClass.getMethod("connect", BluetoothDevice::class.java)
-                        connectMethod.invoke(
-                            proxy, device
-                        )
-                        Log.d(TAG, "not setting connection policy for A2DP, no BLUETOOTH_PRIVILEGED permission. just called connect")
+                                .invoke(proxy, device)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Automatic audio connection is unavailable", e)
+                        } finally {
+                            bluetoothAdapter.closeProfileProxy(BluetoothProfile.A2DP, proxy)
+                        }
                     }
                 }
             }
@@ -3112,7 +3119,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                             bluetoothAdapter.closeProfileProxy(BluetoothProfile.HEADSET, proxy)
                         }
                     } else {
-                        Log.d(TAG, "not setting connection policy for HEADSET, no MODIFIY_PHONE_STATE permission")
+                        bluetoothAdapter.closeProfileProxy(BluetoothProfile.HEADSET, proxy)
                     }
                 }
             }
@@ -3210,18 +3217,30 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         gestureDetector?.stopDetection()
     }
 
-    @SuppressLint("MissingPermission")
-    fun reconnectFromSavedMac() {
-        val bluetoothAdapter = getSystemService(BluetoothManager::class.java).adapter
-        device = bluetoothAdapter.bondedDevices.find {
-            it.address == macAddress
+    @androidx.annotation.WorkerThread
+    fun reconnectFromSavedMac(): Boolean {
+        if (config.bleOnlyMode ||
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
         }
-        if (device != null) {
-            CoroutineScope(Dispatchers.IO).launch {
-                Log.d(TAG, "connecting to $macAddress")
-                connectToSocket(bluetoothAdapter, device!!, manual = true)
-                connectAudio(this@AirPodsService, device!!)
+        return try {
+            val adapter = getSystemService(BluetoothManager::class.java).adapter ?: return false
+            if (!adapter.isEnabled) return false
+            if (socketConnecting.get() || BluetoothConnectionManager.aacpSocket?.isConnected == true) return true
+            val target = selectReconnectDevice(
+                adapter.bondedDevices.associateBy { it.address },
+                sharedPreferences.getString("mac_address", null)
+            ) { it.uuids?.contains(aacpUuid) == true } ?: return false
+
+            if (!connectToSocket(adapter, target, manual = true)) return false
+            if (BluetoothConnectionManager.aacpSocket?.remoteDevice == target) {
+                connectAudio(this, target)
             }
+            true
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Bluetooth reconnect unavailable", e)
+            false
         }
     }
 }
