@@ -79,8 +79,8 @@ android {
     defaultConfig {
         applicationId = "io.github.spawron.librepods.full"
         targetSdk = 37
-        versionCode = appVersionCode
-        versionName = "$appVersionName-full.1"
+        versionCode = appVersionCode + 1
+        versionName = "$appVersionName-full.2"
     }
     buildTypes {
         release {

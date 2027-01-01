@@ -99,7 +99,7 @@
     <string name="permission_description_notification">Показывают уровень заряда, предупреждения о высоком пульсе на совместимых моделях и другие сообщения.</string>
     <string name="permission_description_phone">Позволяет принимать и отклонять звонки движениями головы.</string>
     <string name="permission_overlay">Поверх других приложений</string>
-    <string name="permission_description_overlay">Показывает всплывающее окно, когда AirPods рядом или звук переключается на них.</string>
+    <string name="permission_description_overlay">Только для всплывающих окон. Если Android запретил доступ, вернитесь и нажмите «Далее».</string>
     <string name="swipe_anywhere_to_go_back">Возврат смахиванием в любом месте</string>
     <string name="use_highest_refresh_rate">Максимальная частота обновления экрана</string>
     <string name="debug_mode_description">Показывает дополнительные сведения и настройки.</string>

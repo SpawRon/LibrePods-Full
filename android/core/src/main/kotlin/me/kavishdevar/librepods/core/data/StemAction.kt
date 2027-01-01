@@ -56,3 +56,12 @@ enum class StemAction {
         )
     }
 }
+
+fun stemTrackAction(press: StemPressType, enabled: Boolean, inCall: Boolean): StemAction? {
+    if (!enabled || inCall) return null
+    return when (press) {
+        StemPressType.DOUBLE_PRESS -> StemAction.NEXT_TRACK
+        StemPressType.TRIPLE_PRESS -> StemAction.PREVIOUS_TRACK
+        StemPressType.SINGLE_PRESS, StemPressType.LONG_PRESS -> null
+    }
+}

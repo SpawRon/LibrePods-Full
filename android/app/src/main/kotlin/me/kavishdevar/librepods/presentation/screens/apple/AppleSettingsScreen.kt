@@ -62,6 +62,7 @@ import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.core.bluetooth.aacp.types.ControlCommandIdentifier
 import me.kavishdevar.librepods.core.bluetooth.att.ATTHandle
 import me.kavishdevar.librepods.core.data.apple.BuddyState
+import me.kavishdevar.librepods.core.devices.AirPodsModel
 import me.kavishdevar.librepods.core.devices.AirPodsSpecs
 import me.kavishdevar.librepods.core.devices.AppleSettings
 import me.kavishdevar.librepods.core.devices.BaseCapability
@@ -395,6 +396,18 @@ fun AppleSettingsScreen(
                         rightAction = settings.rightLongPressAction,
                         navigateToLeftLongPress = navigateToLeftLongPress,
                         navigateToRightLongPress = navigateToRightLongPress
+                    )
+                }
+            }
+
+            if (metadata.model == AirPodsModel.AIRPODS_4 || metadata.model == AirPodsModel.AIRPODS_4_ANC) {
+                item(key = "stem_track_controls") {
+                    StyledToggle(
+                        title = stringResource(R.string.stem_playback_title),
+                        label = stringResource(R.string.stem_playback_switch),
+                        description = stringResource(R.string.stem_playback_explanation),
+                        checked = settings.stemTrackControls,
+                        onCheckedChange = { enabled -> updateSettings { it.copy(stemTrackControls = enabled) } }
                     )
                 }
             }

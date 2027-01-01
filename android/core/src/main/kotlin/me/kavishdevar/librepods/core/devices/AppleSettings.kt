@@ -11,6 +11,7 @@ data class AppleSettings(
     val disconnectWhenNotWearing: Boolean = true, // disconnect_when_not_wearing
 
     val earDetectionEnabled: Boolean = true,
+    val stemTrackControls: Boolean = false,
 
     val cacheDisconnectedComponentBattery: Boolean = true,
 

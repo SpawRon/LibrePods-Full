@@ -1,0 +1,5 @@
+<resources>
+    <string name="stem_playback_title">Воспроизведение</string>
+    <string name="stem_playback_switch">Переключать треки через LibrePods</string>
+    <string name="stem_playback_explanation">Дважды нажмите на любую ножку для следующего трека, трижды — для предыдущего. Включите, если плеер не реагирует на обычные нажатия. Одиночное нажатие и удержание не изменятся.</string>
+</resources>

@@ -1,6 +1,6 @@
 <resources>
     <string name="full_next">Далее</string>
-    <string name="full_request_all">Запросить все</string>
+    <string name="full_bluetooth">Разрешить Bluetooth</string>
     <string name="full_sponsor">Поддержать LibrePods</string>
     <string name="full_sponsor_details">Добровольное пожертвование авторам LibrePods на GitHub. Все функции уже доступны.</string>
     <string name="full_pair">Подключить AirPods</string>

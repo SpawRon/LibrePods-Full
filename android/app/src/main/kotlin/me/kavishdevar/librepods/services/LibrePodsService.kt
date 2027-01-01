@@ -97,6 +97,9 @@ class LibrePodsService: Service() {
     private val _devices = MutableStateFlow<Map<MacAddress, Device<*, *, *>>>(emptyMap())
     val devices = _devices.asStateFlow()
 
+    private val playbackMode = MutableStateFlow(AudioManager.MODE_NORMAL)
+    private val playbackModeListener = AudioManager.OnModeChangedListener { playbackMode.value = it }
+
     private val serviceCoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     val irkMap = mutableMapOf<MacAddress, ByteArray>()
@@ -270,18 +273,20 @@ class LibrePodsService: Service() {
 
         registerBluetoothReceivers()
 
-        loadDevices()
-
-        bleManager.start()
-
+        val audio = getSystemService(AudioManager::class.java)
+        audio.addOnModeChangedListener(mainExecutor, playbackModeListener)
+        playbackMode.value = audio.mode
         MediaController.initialize(
-            audioManager = getSystemService(AudioManager::class.java),
+            audioManager = audio,
             sharedPreferences = getSharedPreferences("settings", MODE_PRIVATE),
             localMac = null, // TODO: smart routing. MAC_ADDRESS message gives host mac?,
             musicPlayed = {
                 attemptConnect("media")
             }
         )
+
+        loadDevices()
+        bleManager.start()
 
         if (
             checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED &&
@@ -341,6 +346,7 @@ class LibrePodsService: Service() {
     }
 
     override fun onDestroy() {
+        getSystemService(AudioManager::class.java).removeOnModeChangedListener(playbackModeListener)
         unregisterBluetoothReceivers()
         bleManager.stop()
         serviceCoroutineScope.cancel("Service stopped")
@@ -560,6 +566,7 @@ class LibrePodsService: Service() {
                 observeAppleSettings(device)
                 observeAppleMetadata(device)
                 observeAppleMicrophoneFrames(device)
+                serviceCoroutineScope.observeStemPlayback(device, playbackMode, getSystemService(AudioManager::class.java))
             }
         }
 

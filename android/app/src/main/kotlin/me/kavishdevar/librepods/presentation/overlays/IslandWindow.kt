@@ -198,6 +198,8 @@ class IslandWindow(
             return
         }
 
+        if (!usingAccessibilityService && !android.provider.Settings.canDrawOverlays(context)) return
+
         Log.d("IslandWindow", "Showing island window: accessibility = $usingAccessibilityService")
 
         this.batteryLevel = batteryLevel

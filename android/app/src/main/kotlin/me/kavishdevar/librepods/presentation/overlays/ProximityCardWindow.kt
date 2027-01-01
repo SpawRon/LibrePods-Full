@@ -144,6 +144,8 @@ class ProximityCardWindow(
             return
         }
 
+        if (!usingAccessibilityService && !android.provider.Settings.canDrawOverlays(context)) return
+
         this.name = name
         this.batteries = batteries
         this.spec = spec
