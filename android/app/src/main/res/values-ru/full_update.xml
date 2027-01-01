@@ -1,0 +1,9 @@
+<resources>
+    <string name="full_update_installed">Установлена версия %1$s</string>
+    <string name="full_update">Обновить LibrePods Full</string>
+    <string name="full_update_hint">Скачать последнюю версию с GitHub</string>
+    <string name="full_update_open_failed">Не удалось открыть браузер</string>
+    <string name="full_update_fallback">Скопируйте ссылку и откройте её в браузере.</string>
+    <string name="full_update_copy">Копировать</string>
+    <string name="full_update_copy_failed">Не удалось скопировать ссылку. Проверьте доступ к буферу обмена и попробуйте ещё раз.</string>
+</resources>

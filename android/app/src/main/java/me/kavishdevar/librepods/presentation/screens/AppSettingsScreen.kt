@@ -18,9 +18,11 @@
 
 package me.kavishdevar.librepods.presentation.screens
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -83,6 +85,7 @@ import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.components.AppInfoCard
 import me.kavishdevar.librepods.presentation.components.DeviceInfoCard
+import me.kavishdevar.librepods.presentation.components.ListItemOrientation
 import me.kavishdevar.librepods.presentation.components.StyledBottomSheet
 import me.kavishdevar.librepods.presentation.components.StyledButton
 import me.kavishdevar.librepods.presentation.components.StyledIconButton
@@ -98,6 +101,9 @@ import me.kavishdevar.librepods.presentation.viewmodel.AppSettingsViewModel
 import me.kavishdevar.librepods.utils.XposedState
 import java.util.concurrent.TimeUnit
 
+private const val FULL_UPDATE_URL =
+    "https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppSettingsScreen(
@@ -112,6 +118,19 @@ fun AppSettingsScreen(
     val state by viewModel.uiState.collectAsState()
 
     val backdrop = rememberLayerBackdrop()
+
+    val unopenedLink = remember { mutableStateOf<String?>(null) }
+
+    fun openLink(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            unopenedLink.value = url
+        } catch (_: SecurityException) {
+            unopenedLink.value = url
+        }
+    }
 
     val contactBottomSheet = remember { mutableStateOf(false) }
     val subjectState = remember { TextFieldState() }
@@ -135,7 +154,16 @@ fun AppSettingsScreen(
 
         val isDarkTheme = isSystemInDarkTheme()
 
-        if (!state.isPremium && state.connectionSuccessful) {
+        if (!BuildConfig.PLAY_BUILD) {
+            StyledListItem(
+                title = stringResource(R.string.full_update_installed, BuildConfig.VERSION_NAME),
+                name = stringResource(R.string.full_update),
+                description = stringResource(R.string.full_update_hint),
+                orientation = ListItemOrientation.Vertical,
+                onClick = { openLink(FULL_UPDATE_URL) }
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        } else if (!state.isPremium && state.connectionSuccessful) {
             StyledButton(
                 onClick = navigateToPurchase,
                 backdrop = rememberLayerBackdrop(),
@@ -151,7 +179,7 @@ fun AppSettingsScreen(
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
-        if (state.timeUntilFOSSPremiumExpiry > 0L) {
+        if (BuildConfig.PLAY_BUILD && state.timeUntilFOSSPremiumExpiry > 0L) {
             Box(
                 modifier = Modifier
                     .background(Color(0xFF32829B), RoundedCornerShape(28.dp))
@@ -403,36 +431,12 @@ fun AppSettingsScreen(
 
             StyledListItem(
                 name = stringResource(R.string.discord),
-                onClick = {
-                    val intent =
-                        Intent(Intent.ACTION_VIEW, "https://discord.gg/Ts4wupXcmc".toUri())
-                    context.startActivity(intent)
-                },
+                onClick = { openLink("https://discord.gg/Ts4wupXcmc") },
             )
 
             StyledListItem(
                 name = stringResource(R.string.github_issues),
-                onClick = {
-                    val appVersion =
-                        Uri.encode("v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-                    val device = Uri.encode("${Build.MANUFACTURER} ${Build.MODEL}")
-                    val androidVersion = Uri.encode("${Build.ID} (${Build.DISPLAY})")
-                    val appSource = Uri.encode(
-                        when {
-                            BuildConfig.PLAY_BUILD -> "Play"
-                            else -> "GitHub"
-                        }
-                    )
-                    val url = "https://github.com/kavishdevar/librepods/issues/new" +
-                        "?template=01-bug-report-android.yml" +
-                        "&app-source=$appSource" +
-                        "&app-version=$appVersion" +
-                        "&device=$device" +
-                        "&android-version=$androidVersion"
-
-                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                    context.startActivity(intent)
-                },
+                onClick = { openLink("https://github.com/SpawRon/LibrePods-Full/issues/new") },
             )
         }
 
@@ -519,6 +523,37 @@ fun AppSettingsScreen(
         }
     }
 
+    unopenedLink.value?.let { url ->
+        AlertDialog(
+            onDismissRequest = { unopenedLink.value = null },
+            title = { Text(stringResource(R.string.full_update_open_failed)) },
+            text = { Text(stringResource(R.string.full_update_fallback)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    unopenedLink.value = null
+                    val clip = ClipData.newPlainText(context.getString(R.string.app_name), url)
+                    val copied = try {
+                        val clipboard = context.getSystemService(ClipboardManager::class.java)
+                        clipboard?.setPrimaryClip(clip)
+                        clipboard != null
+                    } catch (_: SecurityException) {
+                        false
+                    }
+                    if (!copied) {
+                        Toast.makeText(context, R.string.full_update_copy_failed, Toast.LENGTH_LONG).show()
+                    }
+                }) {
+                    Text(stringResource(R.string.full_update_copy))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { unopenedLink.value = null }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
+
     StyledBottomSheet(
         visible = contactBottomSheet.value,
         onDismiss = { contactBottomSheet.value = false },
@@ -574,7 +609,7 @@ fun AppSettingsScreen(
                                    "\nMANUFACTURER: ${Build.MANUFACTURER}" +
                                    "\nMODEL: ${Build.MODEL} (${Build.PRODUCT})" +
                                    "\nDISPLAY_VERSION: ${Build.DISPLAY}" +
-                                   "\nID: ${Build.ID} (SDK ${Build.VERSION.SDK_INT_FULL})" +
+                                   "\nID: ${Build.ID} (SDK ${Build.VERSION.SDK_INT})" +
                                    "\nXposed enabled/active: ${XposedState.isAvailable}/${XposedState.bluetoothScopeEnabled}" +
                                    "\n\nApp details:" +
                                    "\nVERSION: ${BuildConfig.VERSION_NAME}" +
