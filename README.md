@@ -3,22 +3,23 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk"><img src="docs/download.svg" width="232" alt="Download the latest LibrePods APK"></a>
+  <a href="https://github.com/SpawRon/LibrePods-Full/releases/download/v1.0.4-r3/LibrePods-1.0.4-r3.apk"><img src="docs/download.svg" width="232" alt="Download the latest LibrePods APK"></a>
 </p>
 
 <p align="center">
-  <strong>Android 13+</strong> · <a href="https://github.com/SpawRon/LibrePods-Full/releases/latest">Release notes</a> · <a href="download.png">QR code for your phone</a>
+  <strong>1.0.4-r3</strong> · Android 13+ · <a href="https://github.com/SpawRon/LibrePods-Full/releases/latest">Release notes</a> · <a href="download.png">QR code for your phone</a>
 </p>
 
 **LibrePods** lets you control your AirPods on Android. Check each earbud’s battery, adjust noise cancellation, or pause playback when you take an earbud out. This unofficial fork includes all features of the free, open-source edition. Available controls depend on your AirPods, firmware and phone.
 
 ## Get connected
 
-1. [Download the APK](https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk) on your phone, open the file and confirm installation.
+1. [Download the APK](https://github.com/SpawRon/LibrePods-Full/releases/download/v1.0.4-r3/LibrePods-1.0.4-r3.apk) on your phone, open the file and confirm installation.
 2. Pair your AirPods in Android’s Bluetooth settings. Open LibrePods and allow **Nearby devices**.
-3. Enable **Display over other apps** if you want connection popups. You can skip this permission.
+3. Tap the round headset button to reconnect. If no saved or unambiguous pair is available, LibrePods opens Bluetooth settings.
+4. **Display over other apps** is optional. It enables connection popups.
 
-**To update**, open **Settings → Update LibrePods**. The button opens the latest APK in your browser. Open the download to confirm the update.
+**To update**, open **Settings → Update LibrePods**. The app checks GitHub only when you tap the button. If a new version is available, your browser downloads the APK. Open the file to install it.
 
 ## Listening controls
 
