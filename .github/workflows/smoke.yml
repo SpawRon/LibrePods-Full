@@ -40,7 +40,16 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb version
-          echo no | "$sdk/avdmanager" create avd -n test -k "$image" --device pixel_6
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-home"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd_path="$ANDROID_AVD_HOME/test.avd"
+          echo no | "$sdk/avdmanager" create avd -f -n test -k "$image" -p "$avd_path" --device pixel_6
+          test -s "$avd_path/config.ini"
+          if [[ ! -s "$ANDROID_AVD_HOME/test.ini" ]]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd_path" > "$ANDROID_AVD_HOME/test.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds
           sudo setfacl -m "u:$(whoami):rw" /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -cores 2 -memory 3072 -feature -Vulkan > "$RUNNER_TEMP/avd.log" 2>&1 &
           pid=$!
