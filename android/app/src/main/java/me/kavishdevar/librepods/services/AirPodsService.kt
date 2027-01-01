@@ -109,6 +109,7 @@ import me.kavishdevar.librepods.presentation.widgets.NoiseControlWidget
 import me.kavishdevar.librepods.utils.GestureDetector
 import me.kavishdevar.librepods.utils.HeadTracking
 import me.kavishdevar.librepods.utils.MediaController
+import me.kavishdevar.librepods.utils.StemTrackControls
 import me.kavishdevar.librepods.utils.SystemApisUtils
 import me.kavishdevar.librepods.utils.SystemApisUtils.DEVICE_TYPE_UNTETHERED_HEADSET
 import me.kavishdevar.librepods.utils.SystemApisUtils.METADATA_COMPANION_APP
@@ -594,9 +595,12 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         sharedPreferences = getSharedPreferences("settings", MODE_PRIVATE)
         macAddress = sharedPreferences.getString("mac_address", "") ?: ""
 
+        audioManager.addOnModeChangedListener(mainExecutor, audioModeListener)
         telephonyManager = getSystemService(TELEPHONY_SERVICE) as TelephonyManager
         phoneStateListener = object: TelephonyCallback(), TelephonyCallback.CallStateListener {
             override fun onCallStateChanged(state: Int) {
+                phoneCallActive = state != TelephonyManager.CALL_STATE_IDLE
+                refreshStemActions()
                 when (state) {
                     TelephonyManager.CALL_STATE_RINGING -> {
                         val leAvailableForAudio =
@@ -818,24 +822,36 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         return action != default
     }
 
+    @Volatile private var phoneCallActive = false
+    @Volatile private var headsetCallActive = false
+
+    private val audioModeListener = AudioManager.OnModeChangedListener { refreshStemActions() }
+
+    private fun refreshStemActions() {
+        if (BluetoothConnectionManager.aacpSocket?.isConnected == true) setupStemActions()
+    }
+
+    private fun stemTrackControls() = StemTrackControls(
+        enabled = sharedPreferences.getBoolean(StemTrackControls.PREFERENCE, false),
+        inCall = phoneCallActive || headsetCallActive ||
+            getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL,
+        customDouble = config.leftDoublePressAction != StemAction.NEXT_TRACK ||
+            config.rightDoublePressAction != StemAction.NEXT_TRACK,
+        customTriple = config.leftTriplePressAction != StemAction.PREVIOUS_TRACK ||
+            config.rightTriplePressAction != StemAction.PREVIOUS_TRACK
+    )
+
     fun setupStemActions() {
         val singlePressDefault = StemAction.defaultActions[StemPressType.SINGLE_PRESS]
-        val doublePressDefault = StemAction.defaultActions[StemPressType.DOUBLE_PRESS]
-        val triplePressDefault = StemAction.defaultActions[StemPressType.TRIPLE_PRESS]
+        val tracks = stemTrackControls()
         val longPressDefault = StemAction.defaultActions[StemPressType.LONG_PRESS]
 
         val singlePressCustomized =
             isCustomAction(config.leftSinglePressAction, singlePressDefault) || isCustomAction(
                 config.rightSinglePressAction, singlePressDefault
             ) || (cameraActive && config.cameraAction == StemPressType.SINGLE_PRESS)
-        val doublePressCustomized =
-            isCustomAction(config.leftDoublePressAction, doublePressDefault) || isCustomAction(
-                config.rightDoublePressAction, doublePressDefault
-            )
-        val triplePressCustomized =
-            isCustomAction(config.leftTriplePressAction, triplePressDefault) || isCustomAction(
-                config.rightTriplePressAction, triplePressDefault
-            )
+        val doublePressCustomized = tracks.rawDouble
+        val triplePressCustomized = tracks.rawTriple
         val longPressCustomized = isCustomAction(
             config.leftLongPressAction, longPressDefault
         ) || isCustomAction(
@@ -1093,7 +1109,17 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
             override fun onStemPressReceived(stemPress: ByteArray) {
 
-                val (stemPressType, bud) = aacpManager.parseStemPressResponse(stemPress)
+                val (stemPressType, bud) = try {
+                    aacpManager.parseStemPressResponse(stemPress)
+                } catch (e: IllegalArgumentException) {
+                    Log.w(TAG, "Ignoring invalid stem press", e)
+                    return
+                }
+                if (stemPressType == StemPressType.DOUBLE_PRESS || stemPressType == StemPressType.TRIPLE_PRESS) {
+                    stemTrackControls().action(stemPressType, getActionFor(bud, stemPressType))
+                        ?.let { executeStemAction(it) }
+                    return
+                }
 
                 Log.d(
                     "AirPodsParser",
@@ -1109,6 +1135,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
 
             override fun onAudioSourceReceived(audioSource: ByteArray) {
+                val call = aacpManager.audioSource?.type == AACPManager.Companion.AudioSourceType.CALL
+                if (headsetCallActive != call) {
+                    headsetCallActive = call
+                    refreshStemActions()
+                }
                 Log.d(
                     "AirPodsParser",
                     "Audio source changed mac: ${aacpManager.audioSource?.mac}, type: ${aacpManager.audioSource?.type?.name}"
@@ -1405,7 +1436,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
             leftDoublePressAction = StemAction.fromString(
                 sharedPreferences.getString(
-                    "left_double_press_action", "PREVIOUS_TRACK"
+                    "left_double_press_action", "NEXT_TRACK"
                 ) ?: "NEXT_TRACK"
             )!!,
             rightDoublePressAction = StemAction.fromString(
@@ -1521,9 +1552,11 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 setupStemActions()
             }
 
+            StemTrackControls.PREFERENCE -> refreshStemActions()
+
             "left_double_press_action" -> {
                 config.leftDoublePressAction = StemAction.fromString(
-                    preferences.getString(key, "PREVIOUS_TRACK") ?: "PREVIOUS_TRACK"
+                    preferences.getString(key, "NEXT_TRACK") ?: "NEXT_TRACK"
                 )!!
                 setupStemActions()
             }
@@ -2210,7 +2243,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private fun resToUri(resId: Int): Uri? {
         return try {
             Uri.Builder().scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
-                .authority("me.kavishdevar.librepods")
+                .authority(packageName)
                 .appendPath(applicationContext.resources.getResourceTypeName(resId))
                 .appendPath(applicationContext.resources.getResourceEntryName(resId)).build()
         } catch (_: Resources.NotFoundException) {
@@ -2357,7 +2390,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     device.METADATA_MANUFACTURER_NAME,
                     instance.model.manufacturer.toByteArray()
                 ) && SystemApisUtils.setMetadata(
-                    device, device.METADATA_COMPANION_APP, "me.kavishdevar.librepods".toByteArray()
+                    device, device.METADATA_COMPANION_APP, packageName.toByteArray()
                 ) && SystemApisUtils.setMetadata(
                     device,
                     device.METADATA_UNTETHERED_CASE_LOW_BATTERY_THRESHOLD,
@@ -2767,6 +2800,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                                 setPackage(packageName)
                             })
 
+                    headsetCallActive = false
                     setupStemActions()
 
                     while (socket.isConnected) {
@@ -3105,6 +3139,7 @@ class AirPodsService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         clearPacketLogs()
         Log.d(TAG, "Service stopped is being destroyed for some reason!")
 
+        getSystemService(AudioManager::class.java).removeOnModeChangedListener(audioModeListener)
         sharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
 
         try {
