@@ -622,8 +622,14 @@ class AirPodsViewModel(
         }
     }
 
-    fun reconnectFromSavedMac() {
-        service.reconnectFromSavedMac()
+    @androidx.annotation.WorkerThread
+    fun reconnectFromSavedMac(): Boolean {
+        if (!::service.isInitialized || isDemoMode) return false
+        val started = service.reconnectFromSavedMac()
+        if (started && BluetoothConnectionManager.aacpSocket?.isConnected == true) {
+            _uiState.update { it.copy(isLocallyConnected = true) }
+        }
+        return started
     }
 
     fun setName(name: String) {
