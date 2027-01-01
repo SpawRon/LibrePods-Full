@@ -50,9 +50,8 @@ android {
     defaultConfig {
         applicationId = "io.github.spawron.librepods.full"
         targetSdk = 37
-        // Full 1 shipped with versionCode 200000004. Keep the upgrade path from it.
-        versionCode = 200000006
-        versionName = "$appVersionName-full.2"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
     buildTypes {
         release {
@@ -227,12 +226,12 @@ val collect = tasks.register<Copy>("collectReleaseArtifacts") {
 
     from(layout.buildDirectory.dir("outputs/apk/foss/release")) {
         include("*.apk")
-        rename(".*", "LibrePods-FOSS-v$appVersionName-$appVersionCode-release.apk")
+        rename(".*", "LibrePods-$appVersionName.apk")
     }
 
     from(layout.buildDirectory.dir("outputs/apk/foss/debug")) {
         include("*.apk")
-        rename(".*", "LibrePods-FOSS-v$appVersionName-$appVersionCode-debug.apk")
+        rename(".*", "LibrePods-$appVersionName-debug.apk")
     }
 
     from(layout.buildDirectory.dir("outputs/bundle/playRelease")) {

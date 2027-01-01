@@ -18,7 +18,7 @@
     <string name="privacy_page_updated">Updated 1 January 2027</string>
     <string name="privacy_page_overview">Your data</string>
     <string name="privacy_page_purpose">This is an unofficial fork of LibrePods, licensed under GNU GPL v3. The app does not collect, store, sell or share personal data for advertising, analytics, tracking or profiling. The app includes no analytics, crash reporting, telemetry, advertising SDKs or tracking services.</string>
-    <string name="privacy_page_local_data">The app keeps your settings and device data on your phone. Depending on your Android settings, system backups or transfers to another phone may include app data.</string>
+    <string name="privacy_page_local_data">The app keeps your settings and device data on your phone. Depending on your Android settings, system backups or transfers to another phone may include app data.\n\nWhen you tap Update, the app asks GitHub for the latest public release. GitHub receives your IP address and a generic app identifier. The version comparison happens on your device.</string>
 
     <string name="privacy_page_services">Third-party services</string>
     <string name="privacy_page_recipients">Email and Discord connect you with the original LibrePods developer and community. GitHub Issues opens the public repository for this fork.</string>

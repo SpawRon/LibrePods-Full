@@ -11,34 +11,16 @@ val patch = props.getProperty("patch").toInt()
 val stage = props.getProperty("stage").toString()
 val buildNumber = props.getProperty("build").toInt()
 
-val stageCodes = mapOf(
-    "alpha" to 0,
-    "beta" to 1,
-    "rc" to 2,
-    "stable" to 3
-)
+val revision = props.getProperty("revision").toInt()
+require(major in 0..99 && minor in 0..99 && patch in 0..99)
+require(stage in setOf("alpha", "beta", "rc", "stable"))
+require(buildNumber in 1..99 && revision in 1..1_899_999_996)
 
-require(major in 0..99)
-require(minor in 0..99)
-require(patch in 0..99)
-require(stage in stageCodes)
-require(buildNumber in 1..99)
-
-val appVersionName = "$major.$minor.$patch" +
+val upstreamVersion = "$major.$minor.$patch" +
     if (stage == "stable") "" else "-$stage.$buildNumber"
-
-// [M][mm][pp][s][bb]
-val appVersionCode = (
-    major.toLong() * 100_000_000 +
-    minor * 1_000_000 +
-    patch * 10_000 +
-    stageCodes.getValue(stage) * 100 +
-    buildNumber
-    ).also {
-        require(it in 1..2_100_000_000L) {
-            "versionCode exceeds Android's maximum"
-        }
-    }.toInt()
+val appVersionName = "$upstreamVersion-r$revision"
+// Existing installations use 200000004 and 200000006. Keep one sequence across branches.
+val appVersionCode = 200_000_004 + revision
 
 extensions.extraProperties["appVersionName"] = appVersionName
 extensions.extraProperties["appVersionCode"] = appVersionCode
