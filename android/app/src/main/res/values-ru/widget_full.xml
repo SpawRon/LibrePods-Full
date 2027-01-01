@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="widget_full_service">Откройте LibrePods Full, разрешите доступ к устройствам поблизости и повторите попытку.</string>
-    <string name="widget_full_empty">Совместимых устройств нет. Подключите AirPods в настройках Bluetooth и повторите попытку.</string>
-    <string name="widget_full_done">Готово</string>
-</resources>

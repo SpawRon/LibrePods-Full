@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="widget_full_service">Open LibrePods Full and grant access to nearby devices, then try again.</string>
-    <string name="widget_full_empty">No compatible devices found. Pair your AirPods in Bluetooth settings, then try again.</string>
-    <string name="widget_full_done">Done</string>
-</resources>

@@ -7,10 +7,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.aboutLibraries)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.room3)
-    alias(libs.plugins.protobuf)
 //    alias(libs.plugins.hilt)
     id("kotlin-parcelize")
 }
@@ -29,35 +25,10 @@ val releaseSigningAvailable = listOf(
     "RELEASE_KEY_PASSWORD"
 ).all { props[it]?.toString()?.isNotBlank() == true }
 
-room3 {
-    schemaDirectory("$projectDir/schemas")
-}
-
-protobuf {
-    protoc {
-        artifact = libs.protobuf.protoc.get().toString()
-    }
-
-    generateProtoTasks {
-        all().forEach { task ->
-            task.builtins {
-                create("java")
-                create("kotlin")
-            }
-        }
-    }
-}
-
 kotlin {
     compilerOptions {
-        optIn.addAll(
-            "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
-            "kotlin.uuid.ExperimentalUuidApi",
-            "kotlinx.coroutines.FlowPreview",
-            "kotlinx.serialization.ExperimentalSerializationApi",
-            "kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "dev.chrisbanes.haze.ExperimentalHazeApi",
-            "com.google.accompanist.permissions.ExperimentalPermissionsApi"
+        optIn.add(
+            "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
         )
     }
 }
@@ -77,10 +48,10 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.spawron.librepods.full"
+        applicationId = "me.kavishdevar.librepods"
         targetSdk = 37
-        versionCode = appVersionCode + 1
-        versionName = "$appVersionName-full.2"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
     buildTypes {
         release {
@@ -141,22 +112,22 @@ android {
             version = "3.22.1"
         }
     }
-    lint {
-        checkDependencies = false
-        checkGeneratedSources = false
+    sourceSets {
+        getByName("main") {
+            res.directories += "src/main/res-apple"
+        }
     }
 
-    ndkVersion = "30.0.16248370"
+    ndkVersion = "30.0.14904198"
 
     flavorDimensions += "env"
 }
 
 dependencies {
-    implementation(project(":core"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.accompanist.permissions)
+    implementation(libs.androidx.compose.ui.text.google.fonts)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.foundation.layout)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -168,17 +139,14 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.haze)
-    implementation(libs.haze.blur)
-    implementation(libs.haze.blur.materials)
-    implementation(libs.haze.blur.material3)
-    implementation(libs.haze.glass)
-    implementation(libs.haze.glass.material3)
+    implementation(libs.haze.materials)
     implementation(libs.androidx.dynamicanimation)
+    implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.billing)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.compose.foundation.layout)
-    implementation(libs.aboutlibraries.compose)
+    implementation(libs.aboutlibraries)
     implementation(libs.aboutlibraries.compose.m3)
     implementation(libs.backdrop)
 //    implementation(libs.hilt)
@@ -191,13 +159,6 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigationevent)
-    implementation(libs.androidx.room3.runtime)
-    ksp(libs.androidx.room3.compiler)
-    implementation(libs.kotlinx.serialization.cbor)
-    implementation(libs.protobuf.kotlin)
-//    compileOnly(files("../../../framework-classes.jar"))
-    implementation(libs.androidx.healthconnect.client)
-    implementation(libs.materialKolor.material3)
 }
 
 aboutLibraries {
@@ -208,14 +169,55 @@ aboutLibraries {
     }
 }
 
+val rootModuleDir = rootProject.file("../root-module-manual")
 val releaseDir = rootProject.file("../release")
 
-tasks.register<Copy>("collectReleaseArtifacts") {
-    description = "Collects release APKs and AABs into a single directory."
+fun cap(s: String) = s.replaceFirstChar { it.uppercase() }
+
+fun registerRootModuleZipTask(
+    name: String,
+    flavor: String,
+    buildType: String
+) = tasks.register<Zip>(name) {
+
+    val variantTask = "assemble${cap(flavor)}${cap(buildType)}"
+    dependsOn(variantTask)
+
+    val apkPath = "outputs/apk/$flavor/$buildType/app-$flavor-$buildType.apk"
+
+    from(rootModuleDir)
+
+    duplicatesStrategy = DuplicatesStrategy.WARN
+
+    from(layout.buildDirectory.file(apkPath)) {
+        into("system/priv-app/LibrePods")
+        rename { "LibrePods.apk" }
+    }
+
+    delete(layout.buildDirectory.dir("outputs/rootModuleZips"))
+
+    archiveFileName.set("LibrePods-FOSS-v$appVersionName-$appVersionCode-$buildType.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("outputs/rootModuleZips"))
+}
+
+val zipRelease = registerRootModuleZipTask(
+    "zipReleaseModule",
+    "foss",
+    "release"
+)
+
+val zipDebug = registerRootModuleZipTask(
+    "zipDebugModule",
+    "foss",
+    "debug"
+)
+
+val collect = tasks.register<Copy>("collectReleaseArtifacts") {
+    description = "Collects release artifacts into a single directory."
 
     dependsOn(
-        "assembleFossDebug",
-        "assembleFossRelease",
+        zipRelease,
+        zipDebug,
         "bundlePlayRelease"
     )
 
@@ -223,21 +225,19 @@ tasks.register<Copy>("collectReleaseArtifacts") {
 
     from(layout.buildDirectory.dir("outputs/apk/foss/release")) {
         include("*.apk")
-        rename(
-            ".*\\.apk",
-            "LibrePods-FOSS-v${appVersionName}-${appVersionCode}-release.apk"
-        )
+        rename(".*", "LibrePods-FOSS-v$appVersionName-$appVersionCode-release.apk")
     }
 
     from(layout.buildDirectory.dir("outputs/apk/foss/debug")) {
         include("*.apk")
-        rename(
-            ".*\\.apk",
-            "LibrePods-FOSS-v${appVersionName}-${appVersionCode}-debug.apk"
-        )
+        rename(".*", "LibrePods-FOSS-v$appVersionName-$appVersionCode-debug.apk")
     }
 
     from(layout.buildDirectory.dir("outputs/bundle/playRelease")) {
         include("*.aab")
+    }
+
+    from(layout.buildDirectory.dir("outputs/rootModuleZips")) {
+        include("*.zip")
     }
 }

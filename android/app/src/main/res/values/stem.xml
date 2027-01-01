@@ -1,5 +1,0 @@
-<resources>
-    <string name="stem_playback_title">Playback</string>
-    <string name="stem_playback_switch">Switch tracks via LibrePods</string>
-    <string name="stem_playback_explanation">Press either stem twice for the next track or three times for the previous one. Turn this on if your player ignores normal presses. Single presses and holds stay unchanged.</string>
-</resources>
