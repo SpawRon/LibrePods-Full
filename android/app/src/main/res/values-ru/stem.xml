@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stem_track_controls">Переключать треки через LibrePods</string>
+    <string name="stem_track_controls_description">Включите, если треки не переключаются сами. Дважды нажмите на ножку любого наушника для следующего трека, трижды — для предыдущего. Нужна совместимая прошивка. Управление звонками остаётся прежним.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stem_track_controls">Switch tracks with LibrePods</string>
+    <string name="stem_track_controls_description">Turn this on if track controls do not work normally. Press either stem twice for the next track or three times for the previous one. Requires compatible firmware. Calls keep their usual controls.</string>
+</resources>

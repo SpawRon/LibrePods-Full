@@ -104,6 +104,7 @@ import me.kavishdevar.librepods.bluetooth.AACPManager
 import me.kavishdevar.librepods.bluetooth.ATTHandles
 import me.kavishdevar.librepods.data.AirPodsPro3
 import me.kavishdevar.librepods.data.Capability
+import me.kavishdevar.librepods.utils.StemTrackControls
 import me.kavishdevar.librepods.presentation.MaterialIcons
 import me.kavishdevar.librepods.presentation.components.AboutCard
 import me.kavishdevar.librepods.presentation.components.AudioSettings
@@ -378,6 +379,26 @@ fun AirPodsSettingsScreen(
                         rightAction = state.rightAction,
                         navigateToLeftLongPress = navigateToLeftLongPress,
                         navigateToRightLongPress = navigateToRightLongPress
+                    )
+                }
+            }
+
+            // Some models report the stem control command without long-press configuration.
+            if (Capability.STEM_CONFIG in capabilities ||
+                AACPManager.Companion.ControlCommandIdentifiers.STEM_CONFIG in state.controlStates
+            ) {
+                item(key = "stem_track_controls") {
+                    var enabled by remember {
+                        mutableStateOf(sharedPreferences.getBoolean(StemTrackControls.PREFERENCE, false))
+                    }
+                    StyledToggle(
+                        label = stringResource(R.string.stem_track_controls),
+                        description = stringResource(R.string.stem_track_controls_description),
+                        checked = enabled,
+                        onCheckedChange = {
+                            enabled = it
+                            sharedPreferences.edit().putBoolean(StemTrackControls.PREFERENCE, it).apply()
+                        }
                     )
                 }
             }
