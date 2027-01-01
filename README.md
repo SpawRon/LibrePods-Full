@@ -16,7 +16,7 @@
 
 1. [Download the APK](https://github.com/SpawRon/LibrePods-Full/releases/download/v1.0.4-r3/LibrePods-1.0.4-r3.apk) on your phone, open the file and confirm installation.
 2. Pair your AirPods in Android’s Bluetooth settings. Open LibrePods and allow **Nearby devices**.
-3. Tap the round headset button to reconnect. If no saved or unambiguous pair is available, LibrePods opens Bluetooth settings.
+3. Tap the [round headset button](docs/reconnect.png) to reconnect. If no saved or unambiguous pair is available, LibrePods opens Bluetooth settings.
 4. **Display over other apps** is optional. It enables connection popups.
 
 **To update**, open **Settings → Update LibrePods**. The app checks GitHub only when you tap the button. If a new version is available, your browser downloads the APK. Open the file to install it.
