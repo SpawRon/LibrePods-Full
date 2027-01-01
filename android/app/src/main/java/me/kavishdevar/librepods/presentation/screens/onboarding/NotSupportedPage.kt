@@ -51,14 +51,14 @@ fun NotSupportedPage(
                 text = stringResource(R.string.not_compatitble_description),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            DeviceInfoCard()
-            AppInfoCard()
             if (!BuildConfig.PLAY_BUILD) {
                 StyledListItem(
                     name = stringResource(R.string.bypass_compatibility_check),
                     onClick = bypassCompatibilityCheck
                 )
             }
+            DeviceInfoCard()
+            AppInfoCard()
             Spacer(modifier = Modifier)
         }
     }

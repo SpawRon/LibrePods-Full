@@ -45,7 +45,6 @@ import me.kavishdevar.librepods.presentation.theme.LibrePodsTheme
 import me.kavishdevar.librepods.utils.XposedState
 import me.kavishdevar.librepods.utils.bypassDeviceCheck
 import me.kavishdevar.librepods.utils.isSupported
-import me.kavishdevar.librepods.utils.removeDeviceCheckBypass
 
 @Composable
 fun OnboardingScreen(
@@ -115,7 +114,7 @@ fun OnboardingScreen(
                         titles[index]?.let {
                             Text(
                                 text = it,
-                                style = MaterialTheme.typography.displayMedium,
+                                style = if (it.length > 20) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displayMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 textAlign = TextAlign.Center
                             )
@@ -133,7 +132,7 @@ fun OnboardingScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
-                                            text = "Welcome to",
+                                            text = stringResource(R.string.setup_welcome),
                                             style = MaterialTheme.typography.displayLarge,
                                             color = MaterialTheme.colorScheme.primary,
                                             textAlign = TextAlign.Center,
@@ -169,7 +168,7 @@ fun OnboardingScreen(
                                         ) {
                                             Icon(
                                                 Icons.AutoMirrored.Default.ArrowForward,
-                                                contentDescription = "forward",
+                                                contentDescription = stringResource(R.string.setup_next),
                                                 modifier = Modifier.size(IconButtonDefaults.largeIconSize),
                                             )
                                         }
@@ -188,7 +187,6 @@ fun OnboardingScreen(
                             2 -> {
                                 NotSupportedPage(
                                     bypassCompatibilityCheck = {
-                                        bypassDeviceCheck(sharedPreferences)
                                         animationScope.launch {
                                             state.animateScrollToItem(3)
                                         }
@@ -200,12 +198,13 @@ fun OnboardingScreen(
                                     onBackward = {
                                         animationScope.launch {
                                             if (state.canScrollBackward) state.animateScrollToItem(if (isSupported) 1 else 2)
-                                            if (!isSupported) {
-                                                removeDeviceCheckBypass(sharedPreferences)
-                                            }
                                         }
                                     },
-                                    onForward = onOnboardingComplete
+                                    onForward = {
+                                        // Commit the choice only after finishing setup, so Back still works.
+                                        if (!isSupported) bypassDeviceCheck(sharedPreferences)
+                                        onOnboardingComplete()
+                                    }
                                 )
                             }
                         }

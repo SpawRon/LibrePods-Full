@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_welcome">Welcome to</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_required">Required permission</string>
+    <string name="setup_optional">Optional permissions</string>
+    <string name="setup_bluetooth">Bluetooth</string>
+    <string name="setup_bluetooth_hint">Allow nearby devices to find and connect to AirPods.</string>
+    <string name="setup_allow_bluetooth">Allow Bluetooth</string>
+    <string name="setup_notifications">Notifications</string>
+    <string name="setup_notifications_hint">Show battery status.</string>
+    <string name="setup_phone_hint">Answer calls with head gestures.</string>
+    <string name="setup_overlay">Display over other apps</string>
+    <string name="setup_overlay_hint">Show connection popups. You can skip this if Android blocks access.</string>
+    <string name="setup_overlay_unavailable">Android blocked this setting. You can continue without it.</string>
+
+    <string name="privacy_page_updated">Updated 1 January 2027</string>
+    <string name="privacy_page_overview">Your data</string>
+    <string name="privacy_page_purpose">LibrePods Full does not collect, store, sell or share personal data for advertising, analytics, tracking or profiling. The app includes no analytics, crash reporting, telemetry, advertising SDKs or tracking services.</string>
+    <string name="privacy_page_local_data">The app keeps your settings and device data on your phone. Depending on your Android settings, system backups or transfers to another phone may include app data.</string>
+
+    <string name="privacy_page_services">Third-party services</string>
+    <string name="privacy_page_recipients">Email and Discord connect you with the original LibrePods developer and community. GitHub Issues opens the public repository for LibrePods Full.</string>
+    <string name="privacy_page_email">The contact form opens a draft in your email app. It fills in the recipient, your subject and message, and details for troubleshooting, including the phone model, Android build, Xposed status and app version.</string>
+    <string name="privacy_page_email_review">You can edit or remove any of these details. The developer receives your email address and the contents of your message only if you send it.</string>
+    <string name="privacy_page_discord">The link opens an invitation to the LibrePods server. The Discord privacy policy applies when you use the service.</string>
+    <string name="privacy_page_discord_profile">The developer can see what you share directly and what is visible on the server, including your username, join date, shared servers, messages and posted files.</string>
+    <string name="privacy_page_issues">The app opens a blank issue form in SpawRon/LibrePods-Full. It does not fill in your phone model, Android build, app version or installation source. You can add relevant details to help diagnose a problem.</string>
+    <string name="privacy_page_issues_public">GitHub publishes your report under your username when you submit it. Leave out private information, including sensitive details in screenshots and logs.</string>
+
+    <string name="privacy_page_payments">Payments</string>
+    <string name="privacy_page_play">Google Play</string>
+    <string name="privacy_page_play_processing">Google Play processes purchases in the Google Play edition.</string>
+    <string name="privacy_page_play_verification">The app checks purchases on your device through Google Play. The developer does not run a separate verification server or receive your payment details through the app.</string>
+    <string name="privacy_page_sponsors">GitHub Sponsors</string>
+    <string name="privacy_page_sponsorship">The open-source edition is free. You can choose to support the original LibrePods developer through GitHub Sponsors. GitHub handles the payment.</string>
+    <string name="privacy_page_sponsor_details">If you sponsor the developer, GitHub shares your username and country or region with them. Depending on your GitHub Sponsors privacy settings, it may also share your email address.</string>
+
+    <string name="privacy_page_questions">For questions about the original LibrePods privacy policy, email privacy@kavish.xyz. For general questions about this edition, use SpawRon/LibrePods-Full on GitHub. Issues are public.</string>
+</resources>

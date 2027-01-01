@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_welcome">Добро пожаловать в</string>
+    <string name="setup_next">Далее</string>
+    <string name="setup_back">Назад</string>
+    <string name="setup_required">Обязательное разрешение</string>
+    <string name="setup_optional">Необязательные разрешения</string>
+    <string name="setup_bluetooth">Bluetooth</string>
+    <string name="setup_bluetooth_hint">Разрешите доступ к устройствам поблизости, чтобы найти и подключить AirPods.</string>
+    <string name="setup_allow_bluetooth">Разрешить Bluetooth</string>
+    <string name="setup_notifications">Уведомления</string>
+    <string name="setup_notifications_hint">Показывать уровень заряда.</string>
+    <string name="setup_phone_hint">Принимать звонки движениями головы.</string>
+    <string name="setup_overlay">Поверх других приложений</string>
+    <string name="setup_overlay_hint">Показывать окно при подключении. Если Android блокирует доступ, пропустите этот пункт.</string>
+    <string name="setup_overlay_unavailable">Android заблокировал эту настройку. Можно продолжить без неё.</string>
+
+    <string name="privacy_page_updated">Обновлено 1 января 2027 года</string>
+    <string name="privacy_page_overview">Ваши данные</string>
+    <string name="privacy_page_purpose">LibrePods Full не собирает, не хранит, не продаёт и не передаёт личные данные для рекламы, аналитики, отслеживания или составления профиля. В приложении нет рекламных модулей, систем аналитики, отслеживания, телеметрии и автоматической отправки отчётов о сбоях.</string>
+    <string name="privacy_page_local_data">Приложение хранит настройки и сведения об устройствах на телефоне. В зависимости от настроек Android данные приложения могут попасть в резервную копию или на новый телефон при переносе данных.</string>
+
+    <string name="privacy_page_services">Сторонние сервисы</string>
+    <string name="privacy_page_recipients">По электронной почте можно связаться с разработчиком оригинального LibrePods, а в Discord — с сообществом проекта. Ссылка на GitHub Issues ведёт в открытый репозиторий LibrePods Full.</string>
+    <string name="privacy_page_email">Форма обратной связи открывает черновик в вашем почтовом приложении. В нём уже будут адрес получателя, ваша тема и текст, а также сведения для поиска причины сбоя. К ним относятся модель телефона, сборка Android, состояние Xposed и версия приложения.</string>
+    <string name="privacy_page_email_review">Любые сведения в черновике можно изменить или удалить. Разработчик получит ваш адрес и содержимое письма, только если вы его отправите.</string>
+    <string name="privacy_page_discord">Ссылка открывает приглашение на сервер LibrePods. При использовании Discord действует политика конфиденциальности этого сервиса.</string>
+    <string name="privacy_page_discord_profile">Разработчик видит то, чем вы делитесь с ним лично и что доступно на сервере. Это могут быть ваше имя пользователя, дата присоединения, общие серверы, сообщения и опубликованные файлы.</string>
+    <string name="privacy_page_issues">Приложение открывает пустую форму в SpawRon/LibrePods-Full. Оно не подставляет модель телефона, сборку Android, версию приложения и источник установки. Вы можете сами добавить сведения, которые помогут найти причину сбоя.</string>
+    <string name="privacy_page_issues_public">Когда вы отправите обращение, GitHub опубликует его под вашим именем пользователя. Перед отправкой удалите личные данные, в том числе со снимков экрана и из журналов.</string>
+
+    <string name="privacy_page_payments">Платежи</string>
+    <string name="privacy_page_play">Google Play</string>
+    <string name="privacy_page_play_processing">В версии из Google Play покупки обрабатывает Google Play.</string>
+    <string name="privacy_page_play_verification">Приложение проверяет покупки на вашем устройстве через Google Play. Разработчик не использует отдельный сервер для проверки и не получает через приложение ваши платёжные данные.</string>
+    <string name="privacy_page_sponsors">GitHub Sponsors</string>
+    <string name="privacy_page_sponsorship">Версия с открытым исходным кодом бесплатна. По желанию вы можете поддержать разработчика оригинального LibrePods через GitHub Sponsors. Платёж обрабатывает GitHub.</string>
+    <string name="privacy_page_sponsor_details">Если вы поддержите разработчика, GitHub сообщит ему ваше имя пользователя, страну или регион. В зависимости от настроек конфиденциальности GitHub Sponsors разработчик также может получить ваш адрес электронной почты.</string>
+
+    <string name="privacy_page_questions">Вопросы о политике конфиденциальности оригинального LibrePods можно отправить на privacy@kavish.xyz. Общие вопросы об этой версии можно задать на GitHub в SpawRon/LibrePods-Full. Обращения видны всем.</string>
+</resources>
