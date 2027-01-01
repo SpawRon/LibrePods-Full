@@ -17,16 +17,16 @@
 
     <string name="privacy_page_updated">Updated 1 January 2027</string>
     <string name="privacy_page_overview">Your data</string>
-    <string name="privacy_page_purpose">LibrePods Full does not collect, store, sell or share personal data for advertising, analytics, tracking or profiling. The app includes no analytics, crash reporting, telemetry, advertising SDKs or tracking services.</string>
+    <string name="privacy_page_purpose">This is an unofficial fork of LibrePods, licensed under GNU GPL v3. The app does not collect, store, sell or share personal data for advertising, analytics, tracking or profiling. The app includes no analytics, crash reporting, telemetry, advertising SDKs or tracking services.</string>
     <string name="privacy_page_local_data">The app keeps your settings and device data on your phone. Depending on your Android settings, system backups or transfers to another phone may include app data.</string>
 
     <string name="privacy_page_services">Third-party services</string>
-    <string name="privacy_page_recipients">Email and Discord connect you with the original LibrePods developer and community. GitHub Issues opens the public repository for LibrePods Full.</string>
+    <string name="privacy_page_recipients">Email and Discord connect you with the original LibrePods developer and community. GitHub Issues opens the public repository for this fork.</string>
     <string name="privacy_page_email">The contact form opens a draft in your email app. It fills in the recipient, your subject and message, and details for troubleshooting, including the phone model, Android build, Xposed status and app version.</string>
     <string name="privacy_page_email_review">You can edit or remove any of these details. The developer receives your email address and the contents of your message only if you send it.</string>
     <string name="privacy_page_discord">The link opens an invitation to the LibrePods server. The Discord privacy policy applies when you use the service.</string>
     <string name="privacy_page_discord_profile">The developer can see what you share directly and what is visible on the server, including your username, join date, shared servers, messages and posted files.</string>
-    <string name="privacy_page_issues">The app opens a blank issue form in SpawRon/LibrePods-Full. It does not fill in your phone model, Android build, app version or installation source. You can add relevant details to help diagnose a problem.</string>
+    <string name="privacy_page_issues">The app opens a blank issue form on GitHub. It does not fill in your phone model, Android build, app version or installation source. You can add relevant details to help diagnose a problem.</string>
     <string name="privacy_page_issues_public">GitHub publishes your report under your username when you submit it. Leave out private information, including sensitive details in screenshots and logs.</string>
 
     <string name="privacy_page_payments">Payments</string>
@@ -37,5 +37,5 @@
     <string name="privacy_page_sponsorship">The open-source edition is free. You can choose to support the original LibrePods developer through GitHub Sponsors. GitHub handles the payment.</string>
     <string name="privacy_page_sponsor_details">If you sponsor the developer, GitHub shares your username and country or region with them. Depending on your GitHub Sponsors privacy settings, it may also share your email address.</string>
 
-    <string name="privacy_page_questions">For questions about the original LibrePods privacy policy, email privacy@kavish.xyz. For general questions about this edition, use SpawRon/LibrePods-Full on GitHub. Issues are public.</string>
+    <string name="privacy_page_questions">For questions about the original LibrePods privacy policy, email privacy@kavish.xyz. For general questions about this edition, open GitHub Issues in Settings. Issues are public.</string>
 </resources>

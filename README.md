@@ -1,24 +1,24 @@
 <p align="center">
-  <img src="docs/header.svg" width="100%" alt="LibrePods Full — AirPods on Android">
+  <img src="docs/header.svg" width="100%" alt="LibrePods — AirPods on Android">
 </p>
 
 <p align="center">
-  <a href="https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk"><img src="docs/download.svg" width="232" alt="Download the latest LibrePods Full APK"></a>
+  <a href="https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk"><img src="docs/download.svg" width="232" alt="Download the latest LibrePods APK"></a>
 </p>
 
 <p align="center">
   <strong>Android 13+</strong> · <a href="https://github.com/SpawRon/LibrePods-Full/releases/latest">Release notes</a> · <a href="download.png">QR code for your phone</a>
 </p>
 
-**LibrePods Full** brings the classic LibrePods controls to Android. Check each earbud’s battery, adjust noise cancellation, or pause playback when you take an earbud out. All features in this open-source edition are free. Available controls depend on your AirPods, firmware and phone.
+**LibrePods** lets you control your AirPods on Android. Check each earbud’s battery, adjust noise cancellation, or pause playback when you take an earbud out. This unofficial fork includes all features of the free, open-source edition. Available controls depend on your AirPods, firmware and phone.
 
 ## Get connected
 
 1. [Download the APK](https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk) on your phone, open the file and confirm installation.
-2. Pair your AirPods in Android’s Bluetooth settings. Open LibrePods Full and allow **Nearby devices**.
+2. Pair your AirPods in Android’s Bluetooth settings. Open LibrePods and allow **Nearby devices**.
 3. Enable **Display over other apps** if you want connection popups. You can skip this permission.
 
-**To update**, open **Settings → Update LibrePods Full**. The button opens the latest APK in your browser. Open the download to confirm the update.
+**To update**, open **Settings → Update LibrePods**. The button opens the latest APK in your browser. Open the download to confirm the update.
 
 ## Listening controls
 
@@ -44,7 +44,7 @@ The [Bluetooth scanner](android/app/src/main/java/me/kavishdevar/librepods/bluet
 
 Android 17 and [some Android 16 phones](android/README.md#root-requirement) support a direct connection. On other phones running Android 13–16, you may need root and an active Xposed module for Bluetooth. Advanced features that rely on the VendorID hook still require root and Xposed on Android 17.
 
-LibrePods Full installs separately from the original app. Run only one at a time to avoid connection conflicts.
+This fork installs separately from the original LibrePods app. Run only one at a time to avoid connection conflicts.
 
 <details>
 <summary><strong>Build from source</strong></summary>
