@@ -60,6 +60,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,6 +82,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.components.AppInfoCard
@@ -98,11 +102,9 @@ import me.kavishdevar.librepods.presentation.theme.DesignSystem
 import me.kavishdevar.librepods.presentation.theme.LocalDesignSystem
 import me.kavishdevar.librepods.presentation.theme.MaterialTypography
 import me.kavishdevar.librepods.presentation.viewmodel.AppSettingsViewModel
+import me.kavishdevar.librepods.utils.ReleaseUpdates
 import me.kavishdevar.librepods.utils.XposedState
 import java.util.concurrent.TimeUnit
-
-private const val FULL_UPDATE_URL =
-    "https://github.com/SpawRon/LibrePods-Full/releases/latest/download/LibrePods-Full.apk"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -155,12 +157,35 @@ fun AppSettingsScreen(
         val isDarkTheme = isSystemInDarkTheme()
 
         if (!BuildConfig.PLAY_BUILD) {
+            val scope = rememberCoroutineScope()
+            val checking = remember { mutableStateOf(false) }
             StyledListItem(
                 title = stringResource(R.string.full_update_installed, BuildConfig.VERSION_NAME),
                 name = stringResource(R.string.full_update),
-                description = stringResource(R.string.full_update_hint),
+                description = stringResource(
+                    if (checking.value) R.string.update_checking else R.string.full_update_hint
+                ),
                 orientation = ListItemOrientation.Vertical,
-                onClick = { openLink(FULL_UPDATE_URL) }
+                enabled = !checking.value,
+                onClick = {
+                    if (!checking.value) {
+                        checking.value = true
+                        scope.launch {
+                            try {
+                                val link = withContext(Dispatchers.IO) {
+                                    ReleaseUpdates.check(BuildConfig.VERSION_NAME)
+                                }
+                                if (link == null) {
+                                    Toast.makeText(context, R.string.update_current, Toast.LENGTH_LONG).show()
+                                } else {
+                                    openLink(link)
+                                }
+                            } finally {
+                                checking.value = false
+                            }
+                        }
+                    }
+                }
             )
             Spacer(modifier = Modifier.height(16.dp))
         } else if (!state.isPremium && state.connectionSuccessful) {

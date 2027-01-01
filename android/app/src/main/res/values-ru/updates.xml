@@ -1,0 +1,4 @@
+<resources>
+    <string name="update_checking">Проверяем обновления на GitHub…</string>
+    <string name="update_current">У вас уже установлена последняя версия LibrePods.</string>
+</resources>
